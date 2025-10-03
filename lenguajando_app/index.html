@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lenguajando — Demo</title>
+  <style>
+    :root{--bg:#f4fffb;--card:#ffffff;--accent:#7fd3c7;--accent-dark:#48b3a9;--text:#073642}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial; margin:0; background:linear-gradient(180deg,#e9fff8 0%, #f7fdfb 100%); color:var(--text)}
+    header{background:var(--accent); color:white; padding:18px 20px; display:flex; align-items:center; gap:12px}
+    header h1{margin:0;font-size:30px;}
+    nav{display:flex; gap:8px; margin-left:auto}
+    nav button {background: transparent; border: 2px solid rgba(255,255,255,0.4); color: white; padding: 14px 18px; font-size: 18px; font-weight: bold; border-radius: 10px; cursor: pointer; transition: transform 0.2s ease;}
+    nav button:hover {transform: scale(1.05);}
+    main {padding: 24px; max-width: 1200px; margin: 24px auto;}
+    .grid {display: grid; grid-template-columns: 1fr; gap: 24px;}
+    .card{background:var(--card); border-radius:12px; padding: 24px; box-shadow:0 6px 18px rgba(10,10,10,0.06)}
+    h2 {font-size:34px; margin-bottom:16px;}
+    h3, h4 {font-size:30px;}
+    .btn {background: var(--accent-dark); color: white; padding: 14px 20px; font-size: 18px; font-weight: bold; border-radius: 10px; border: none; cursor: pointer; transition: transform 0.2s ease;}
+    .btn:hover {transform: scale(1.05);}
+    .small{padding:6px 8px; font-size:16px}
+    .quiz-choices{display:flex; flex-direction:column; gap:8px}
+    .choice{padding: 14px; border-radius:8px; border:1px solid #e6f3ef; cursor:pointer ;font-size: 17px;}
+    .choice.correct{background:#e6fff7; border-color: #66d6b9}
+    .choice.wrong{background:#ffecec; border-color:#ff9e9e}
+    .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    padding: 16px;
+    border: 3px solid #48b3a9; /* borde visible del área de juego */
+    border-radius: 12px;
+    background-color: #e6f3ef; /* fondo suave para contraste */
+}
+
+
+  .card-face {
+  background-color: white;
+  border: 2px solid #48b3a9;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 72px;
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+
+    .hidden{visibility:hidden}
+    textarea {
+    width: 100%;
+    min-height: 160px;         /* ✅ más alto */
+    font-size: 18px;           /* ✅ texto más grande */
+    padding: 12px;
+    border-radius: 12px;
+    border: 2px solid #48b3a9; /* ✅ borde más visible */
+    background-color: #f7fdfb; /* ✅ fondo suave */
+}
+
+    .story{padding:8px; border-radius:8px; border:1px solid #edf7f4; margin-bottom:8px}
+    .pron-row{display:flex; gap:8px; align-items:center}
+    .meter{height:8px; background:#e6f3ef; border-radius:8px; overflow:hidden}
+    .meter > i{display:block; height:100%; width:0%; background:linear-gradient(90deg,#48b3a9,#7fd3c7)}
+    .avatar{width:72px; height:72px; border-radius:12px; background:linear-gradient(180deg,#fff,#eefaf7); display:flex; align-items:center; justify-content:center; font-weight:700}
+    footer{padding:16px; text-align:center; color:#6a6a6a}
+    #home {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+#home img {
+  max-width: 280px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  margin: 12px 0;
+}
+
+#home p {
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 600px;
+  text-align: justify;
+}
+
+.controls {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 12px;
+}
+@keyframes fadeInUp {
+  from {opacity: 0; transform: translateY(20px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+
+#home .btn {
+  animation: fadeInUp 0.6s ease forwards;
+}
+#home p {
+  text-align: justify !important;
+  max-width: 600px;
+}
+#opciones {
+  display: flex;
+  justify-content: center;
+  gap: 20px; /* Espacio entre botones */
+  flex-wrap: wrap; /* Por si hay más de dos opciones en el futuro */
+  margin-top: 16px;
+}
+#opciones .btn {
+  padding: 15px 28px;       /* Botones más grandes */
+  font-size: 20px;          /* Letras más grandes */
+  border-radius: 12px;
+}
+
+#oracion {
+  font-size: 20px;
+  margin: 16px 0;
+  text-align: center;
+}
+
+.badge {
+  font-size: 32px;
+  margin-right: 8px;
+}
+
+
+    @media(max-width:880px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div style="width:54px; height:54px; border-radius:10px; background:white; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--accent-dark)">L</div>
+    <h1>Lenguajando — demo</h1>
+    <nav>
+      <button onclick="show('home')">Inicio</button>
+      <button onclick="show('reto')">Retos</button>
+      <button onclick="show('juego')">Juegos</button>
+      <button onclick="show('historias')">Historias</button>
+      <button onclick="show('pronunciacion')">Pronunciación</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="grid">
+      <section id="main-area" class="card">
+
+        <!-- Home -->
+        <div id="home" class="view">
+          <h3>Bienvenido a Lenguajando</h3>
+          
+          <img src="ninos-hablando-globo-dialogo_679557-3052.jpg" alt="texto_alternativo" style="width:90%; max-width:600px; display:block; margin:0 auto;">
+          <div class="controls">
+            <button class="btn" onclick="show('reto')">Empezar reto diario</button>
+            <button class="btn " onclick="show('juego')">Jugar memoria</button>
+          </div>
+        </div>
+
+        <!-- Reto diario -->
+        <div id="reto" class="view" style="display:block">
+          <h2>🎯 Juego de Homófonas</h2>
+          <div class="card" style="margin-top:12px; text-align:center">
+            <p id="oracion">...</p>
+            <div id="opciones" style="margin:12px 0"></div>
+            <p id="resultado" style="font-weight:bold; margin-top:10px"></p>
+          </div>
+
+          <!-- Progreso -->
+          <aside class="card" style="margin-top:16px">
+            <h3>Progreso</h3>
+            <div style="margin-top:8px">
+              <div>Puntos totales: <strong id="retoPoints">0</strong></div>
+              <div style="margin-top:8px">Insignias:</div>
+              <div id="retoBadges">
+            <span class="badge">⭐</span> 
+            </div>
+
+            </div>
+          </aside>
+        </div>
+
+        <!-- Juego: memoria -->
+        <div id="juego" class="view" style="display:none">
+          <h2>Juego: Asociaciones (Memoria)</h2>
+          <p>Encuentra los pares (palabra - imagen / definición).</p>
+          <div id="memory" class="memory-grid card" style="margin-top:12px"></div>
+          <div style="margin-top:10px">Movimientos: <span id="moves">0</span></div>
+          <div style="margin-top:8px"><button class="btn" onclick="initMemory()">Reiniciar</button></div>
+
+          <!-- Progreso -->
+          <aside class="card" style="margin-top:16px">
+            <h3>Progreso</h3>
+            <div style="margin-top:8px">
+              <div>Puntos totales: <strong id="juegoPoints">0</strong></div>
+              <div style="margin-top:8px">Insignias:</div>
+              <div id="juegoBadges">
+               <span class="badge">⭐</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Historias -->
+        <div id="historias" class="view" style="display:none">
+          <h2>Historias comunitarias</h2>
+          <p>Escribe un párrafo para calificar tu historia.</p>
+          <textarea id="story-input" placeholder="Vamos, cuéntame una historia.!!!"></textarea>
+          <div style="margin-top:8px"><button class="btn" onclick="addStory()">Agregar párrafo</button></div>
+          <div id="emojiFlash" style="font-size: 80px; text-align: center; margin-top: 16px; display: none;"></div>
+          <div id="historiaEvaluacion" style="margin-top:16px">
+          <h3>¿Qué tan interesante es tu historia?</h3>
+          <div id="historiaResultado" style="font-weight:bold; margin-top:8px; font-size:20px;"></div>
+        </div>  
+
+          <div id="stories-list" style="margin-top:12px"></div>
+
+        <!-- Pronunciación -->
+        <div id="pronunciacion" class="view" style="display:none">
+          <h2>Practica pronunciación</h2>
+          <p>Escucha y graba tu voz. El sistema intentará transcribirla para comparar.</p>
+          <div class="card" style="margin-top:8px">
+            <div>
+              <label>Texto a pronunciar:</label>
+              <input id="pron-text" value="Hola, me llamo Lenguajando y me gusta leer." style="width:100%; padding:8px; border-radius:8px; border:1px solid #dfeff0" />
+            </div>
+            <div class="pron-row" style="margin-top:8px">
+              <button class="btn small" onclick="speakText()">Escuchar</button>
+              <button class="btn small" onclick="startRecognition()">Grabar y evaluar</button>
+              <div style="flex:1">
+                <div class="meter"><i id="meterbar"></i></div>
+              </div>
+            </div>
+            <div style="margin-top:10px">Resultado: <span id="rec-result">—</span></div>
+          </div>
+
+          <!-- Progreso -->
+          <aside class="card" style="margin-top:16px">
+            <h3>Progreso</h3>
+            <div style="margin-top:8px">
+              <div>Puntos totales: <strong id="pronPoints">0</strong></div>
+              <div style="margin-top:8px">Insignias:</div>
+              <div id="pronunciacionBadges">
+               <span class="badge">⭐</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="card" style="margin-top:12px; padding:16px; background:#f0fbf8; border-radius:10px;">
+  <p style="margin:8px 0;">“El conocimiento de otro idioma es una nueva visión de la vida.”</p>
+</div>
+
+  </footer>
+
+  <script>
+    // --- Estado independiente por módulo ---
+    const modules = {
+      reto:{points:0,badges:[],indice:0},
+      juego:{points:0,badges:[]},
+      historias:{points:0,badges:[],stories:[]},
+      pronunciacion:{points:0,badges:[]}
+    };
+
+    function show(id){
+      document.querySelectorAll('.view').forEach(v=>v.style.display='none');
+      document.getElementById(id).style.display='block';
+      if(id === 'reto') {
+      modules.reto.points = 0;
+      modules.reto.indice = 0;
+      modules.reto.correctas = 0;
+      modules.reto.errores = 0;
+      modules.reto.badges = []; // limpiar insignias anteriores
+
+        cargarOracion(); // genera la primera oración
+        renderProfile('reto'); // actualiza progreso visual
+        }
+
+      if(id==='juego'){ modules.juego.points=0; initMemory(); renderProfile('juego'); }
+      if(id==='historias'){ modules.historias.points=0; renderStories(); renderProfile('historias'); }
+      if(id==='pronunciacion'){ modules.pronunciacion.points=0; renderProfile('pronunciacion'); }
+    }
+
+   function renderProfile(moduleId) {
+  const mod = modules[moduleId];
+  document.getElementById(moduleId + 'Points').textContent = mod.points;
+  const badgesEl = document.getElementById(moduleId + 'Badges');
+
+  if (!mod.badges || mod.badges.length === 0) {
+    badgesEl.innerHTML = '<em>Aún no tienes insignias.</em>';
+  } else {
+    badgesEl.innerHTML = mod.badges.map(b => `<span class="badge">${b}</span>`).join(' ');
+  }
+}
+
+
+    function addPoints(moduleId,n){
+      modules[moduleId].points += n;
+      if(modules[moduleId].points<0) modules[moduleId].points=0;
+      renderProfile(moduleId);
+    }
+    function generarInsignias() {
+  modules.reto.badges = [];
+  for (let i = 0; i < modules.reto.correctas; i++) {
+    modules.reto.badges.push('⭐');
+  }
+}
+
+
+    // --- Reto: Homófonas ---
+    const oraciones = [
+      { oracion: "Él se comió todo el ______ del pastel.", opciones: ["vasto", "basto"], respuesta: "basto" },
+      { oracion: "El campo era muy ______ y difícil de cruzar.", opciones: ["vasto", "basto"], respuesta: "vasto" },
+      { oracion: "No sé si debo ir a tu casa o a mi ______.", opciones: ["casa", "caza"], respuesta: "casa" },
+      { oracion: "La ______ del león fue rápida y silenciosa.", opciones: ["casa", "caza"], respuesta: "caza" },
+      { oracion: "El actor hizo un papel muy ______ en la obra.", opciones: ["grave", "grabe"], respuesta: "grave" },
+      { oracion: "Necesito que lo ______ en un archivo de audio.", opciones: ["grave", "grabe"], respuesta: "grabe" },
+      { oracion: "La ______ de la montaña es impresionante.", opciones: ["vista", "bista"], respuesta: "vista" },
+      { oracion: "La ______ de animales fue espectacular.", opciones: ["bista", "vista"], respuesta: "vista" },
+      { oracion: "El niño ______ con entusiasmo el regalo.", opciones: ["echo", "hecho"], respuesta: "echo" },
+      { oracion: "Este dibujo fue ______ por mi hermana.", opciones: ["echo", "hecho"], respuesta: "hecho" }
+    ];
+
+function cargarOracion() {
+  const mod = modules.reto;
+
+  if (mod.indice >= oraciones.length) {
+  generarInsignias();         // ✅ genera las estrellas
+  renderProfile('reto');      // ✅ actualiza visualmente
+  alert(`¡Reto completado! Tu puntaje final es: ${mod.points}`);
+  return;
+}
+
+
+  const o = oraciones[mod.indice];
+  document.getElementById("oracion").textContent = o.oracion;
+  document.getElementById("resultado").textContent = "";
+  const cont = document.getElementById("opciones");
+  cont.innerHTML = "";
+
+  o.opciones.forEach(op => {
+    const b = document.createElement("button");
+    b.className = "btn small";
+    b.textContent = op;
+    b.onclick = () => {
+      const res = document.getElementById("resultado");
+
+      if (op === o.respuesta) {
+        res.textContent = "✅ ¡Correcto!";
+        res.style.color = "green";
+        addPoints('reto', 10);
+        mod.correctas++;
+      } else {
+        res.textContent = `❌ Incorrecto. Era: ${o.respuesta}`;
+        res.style.color = "red";
+        addPoints('reto', 0);
+        mod.errores++;
+      }
+
+      mod.indice++;
+      setTimeout(cargarOracion, 1000);
+    };
+    cont.appendChild(b);
+  });
+}
+
+
+    // --- Juego memoria ---
+    const pairs = [['Sol','🔆'], ['Luna','🌙'], ['Mar','🌊'], ['Bosque','🌳'], ['Perro','🐶'], ['Gato','🐱'], ['Casa','🏠'], ['Libro','📚']];
+    let memoryCards = [], openIndices=[], moves=0;
+
+    function initMemory(){
+      const mod = modules.juego;
+      mod.points=0; mod.badges=[]; renderProfile('juego');
+      memoryCards=[];
+      openIndices=[];
+      moves=0;
+      const pool = pairs.slice(0,8);
+      pool.forEach(p=>{ memoryCards.push({id:p[0], label:p[0], kind:'word'}); memoryCards.push({id:p[0], label:p[1], kind:'emoji'}); });
+      memoryCards = memoryCards.sort(()=>Math.random()-0.5);
+      const cont = document.getElementById('memory'); cont.innerHTML='';
+      memoryCards.forEach((c,idx)=>{
+        const el = document.createElement('div'); el.className='card-face'; el.dataset.idx=idx; el.textContent='';
+        el.onclick=()=> reveal(idx,el);
+        cont.appendChild(el);
+      });
+    }
+
+    function reveal(idx,el){
+      const mod = modules.juego;
+      if(openIndices.includes(idx)||el.classList.contains('matched')) return;
+      el.textContent = memoryCards[idx].label;
+      openIndices.push(idx);
+      if(openIndices.length===2){
+        moves++;
+        const [a,b]=openIndices;
+        if(memoryCards[a].id===memoryCards[b].id){ el.classList.add('matched'); document.querySelectorAll('[data-idx]')[a].classList.add('matched'); addPoints('juego',5); openIndices=[]; checkAllMatched();}
+        else{ setTimeout(()=>{ document.querySelectorAll('[data-idx]')[a].textContent=''; document.querySelectorAll('[data-idx]')[b].textContent=''; openIndices=[]; },400);}
+      }
+    }
+
+    function checkAllMatched() {
+  const mod = modules.juego;
+  if (document.querySelectorAll('.matched').length === memoryCards.length) {
+    setTimeout(() => {
+      addPoints('juego', 30);
+      mod.badges = ['🎉 Felicidades, 10/10 🎉'];
+      renderProfile('juego');
+      alert('¡Completaste el juego de memoria!');
+    }, 600); // ✅ espera 0.6 segundos antes de mostrar el mensaje
+  }
+}
+
+
+
+    // --- Historias ---
+ function addStory() {
+  const val = document.getElementById('story-input').value.trim();
+  if (!val) return alert('Escribe algo');
+
+  const resultado = evaluarHistoria(val);
+
+  // Mostrar evaluación textual
+  const resultadoEl = document.getElementById('historiaResultado');
+  resultadoEl.innerHTML = resultado.texto;
+  resultadoEl.style.color = resultado.color;
+
+  // Mostrar emoji grande temporalmente
+  const emojiEl = document.getElementById('emojiFlash');
+  emojiEl.textContent = resultado.emoji;
+  if (resultado.mensaje) {
+  const mensajeEl = document.createElement("div");
+  mensajeEl.textContent = resultado.mensaje;
+  mensajeEl.style.marginTop = "12px";
+  mensajeEl.style.fontSize = "18px";
+  mensajeEl.style.color = "#444";
+  document.getElementById("historiaEvaluacion").appendChild(mensajeEl);
+
+}
+
+  emojiEl.style.display = 'block';
+  setTimeout(() => {
+    emojiEl.style.display = 'none';
+  }, 2500); 
+  // ✅ desaparece después de 1.5 segundos
+
+  document.getElementById('story-input').value = '';
+}
+
+
+ function evaluarHistoria(texto) {
+  const largo = texto.split(' ').length;
+
+  if (texto.match(/(triste|lloró|muerte|soledad)/i)) {
+    return { texto: "😢 Triste", color: "#5555ff", emoji: "😢" };
+  }
+  if (texto.match(/(risa|divertido|juego|feliz)/i)) {
+    return { texto: "😂 Divertida", color: "#ff9900", emoji: "😂" };
+  }
+  if (largo > 40) {
+    return { texto: "🌟 Muy interesante", color: "#009966", emoji: "🌟" };
+  }
+  if (largo < 10) {
+    return { texto: "🤏 Poco interesante", color: "#999999", emoji: "🤏" };
+  }
+  return { texto: "🙂 Interesante", color: "#333333", emoji: "🙂" };
+  
+   if (texto.match(/(robo|robaron|violencia|hambre|sin luz|sin comida|triste|miedo|peligro)/i)) {
+    return {
+      texto: "⚠️ Historia preocupante",
+      color: "#cc0000",
+      emoji: "⚠️",
+      mensaje: "Gracias por compartir tu experiencia. Es importante visibilizar estas situaciones."
+    };
+  }
+}
+
+
+
+
+    function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    // --- Pronunciación ---
+    function speakText(){ const t=document.getElementById('pron-text').value; const ut=new SpeechSynthesisUtterance(t); ut.lang='es-ES'; speechSynthesis.speak(ut); }
+    function startRecognition(){
+      if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){ alert('Tu navegador no soporta reconocimiento de voz. Usa Chrome o Edge.'); return; }
+      const mod = modules.pronunciacion;
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition; const rec=new SpeechRec(); rec.lang='es-ES'; rec.interimResults=false; rec.maxAlternatives=1; rec.start();
+      document.getElementById('rec-result').textContent='Escuchando...';
+      rec.onresult=(ev)=>{ const text=ev.results[0][0].transcript; document.getElementById('rec-result').textContent=text; evaluatePronunciation(text);}
+      rec.onerror=()=>{ document.getElementById('rec-result').textContent='Error en reconocimiento'; }
+    }
+    function evaluatePronunciation(recText){
+      const mod = modules.pronunciacion;
+      const target=document.getElementById('pron-text').value.toLowerCase().replace(/[.,!¿?]/g,''); const rec=recText.toLowerCase(); let score=0;
+      const tWords=target.split(' '); const rWords=rec.split(' ');
+      const common=tWords.filter(w=>rWords.includes(w)).length; score=Math.round((common/tWords.length)*100);
+      document.getElementById('meterbar').style.width=score+'%';
+      document.getElementById('rec-result').textContent+=' — Coincidencia: '+score+'%';
+      if(score>60){ addPoints('pronunciacion',15); if(score>85 && !mod.badges.includes('Orador')){ mod.badges.push('Orador'); renderProfile('pronunciacion'); } }
+    }
+    function mostrarInsignia() {
+      const badges = document.getElementById("retoBadges");
+       badges.innerHTML = '<span class="badge">⭐</span> ¡Has ganado una insignia!';
+    }
+
+
+
+    show('home');
+  </script>
+</body>
+</html>
